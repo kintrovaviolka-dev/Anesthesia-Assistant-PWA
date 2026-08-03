@@ -1,0 +1,1 @@
+{"name":"Anesthesia Assistant","description":"Klinický asistent a kalkulátor pro anesteziology: RAG znalosti, kalkulátor dávkování, simulátor air trappingu, TIVA/TCI modely a auditní log.","requestFramePermissions":[],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}

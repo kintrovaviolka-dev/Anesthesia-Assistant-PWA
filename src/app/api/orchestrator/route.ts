@@ -25,12 +25,17 @@ ${context}
 
 Uživatel se ptá na: "${query}"
 
-Vypracuj stručnou a přesnou klinickou syntézu na základě poskytnutých zdrojů.
+Vypracuj vysoce strukturovanou a přesnou klinickou syntézu na základě poskytnutých zdrojů.
 Dodržuj tyto pokyny:
 1. Odpověz v češtině.
-2. Drž se výhradně faktů uvedených ve zdrojích výše. Pokud tam odpověď není, napiš to.
-3. Neuváděj žádná právní odmítnutí odpovědnosti ani disclaimery (jako "Tento výpočet nenahrazuje klinický úsudek").
-4. Formátuj výstup v přehledném markdownu (přiměřené nadpisy, odrážky, tučné písmo).`;
+2. Struktura výstupu MUSÍ obsahovat tyto sekce (pokud jsou relevantní):
+   - **Klinické shrnutí / Kontext** (2-3 věty)
+   - **Hlavní doporučení a postupy** (přehledný seznam odrážek s označením zdroje)
+   - **Dávkování, limity a bezpečnostní upozornění** (všechny konkrétní číselné dávky, limity a kontraindikace)
+   - **Rozpory v doporučeních** (pouze pokud nalezené zdroje obsahují protichůdné informace)
+3. Drž se výhradně faktů uvedených ve zdrojích výše. Pokud tam odpověď není, napiš to.
+4. Neuváděj žádná právní odmítnutí odpovědnosti ani disclaimery (jako "Tento výpočet nenahrazuje klinický úsudek").
+5. Formátuj výstup v přehledném markdownu (přiměřené nadpisy, odrážky, tučné písmo).`;
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${activeApiKey}`,

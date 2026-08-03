@@ -463,6 +463,37 @@ export default function Dashboard() {
                   )}
 
                   <FormattedMarkdownCard markdownText={activeResponse.markdownOutput} />
+
+                  {activeResponse.vectorSearchResults && activeResponse.vectorSearchResults.length > 0 && (
+                    <div className="glass-panel" style={{ padding: "16px", marginTop: "16px" }}>
+                      <h4 style={{ fontSize: "0.85rem", color: "var(--primary-cyan)", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
+                        <BookOpen size={14} />
+                        <span>Ověřené Citace a Podklady ({activeResponse.vectorSearchResults.length})</span>
+                      </h4>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                        {activeResponse.vectorSearchResults.map((source: any, i: number, arr: any[]) => {
+                          const score = source.similarityPercent ?? 0;
+                          const badgeClass = score >= 80 ? styles.badgeHigh : score >= 50 ? styles.badgeMedium : styles.badgeLow;
+                          return (
+                            <div key={i} style={{ borderBottom: i < arr.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none", paddingBottom: "12px" }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "4px" }}>
+                                <strong style={{ fontSize: "0.8rem", color: "var(--text-primary)" }}>{source.documentTitle}</strong>
+                                <span className={`${styles.similarityBadge} ${badgeClass}`}>
+                                  Shoda: {score.toFixed(0)}%
+                                </span>
+                              </div>
+                              <p style={{ fontSize: "0.7rem", color: "var(--text-secondary)", marginBottom: "6px" }}>
+                                Zdroj: {source.sourceName} | Typ: {source.sourceType} | Odkaz: {source.urlOrPage}
+                              </p>
+                              <blockquote style={{ fontSize: "0.72rem", color: "var(--text-muted)", borderLeft: "2px solid var(--primary-cyan)", paddingLeft: "8px", margin: "4px 0 0 0", fontStyle: "italic" }}>
+                                "{source.excerpt}"
+                              </blockquote>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className={styles.emptyCard}>
@@ -933,6 +964,38 @@ export default function Dashboard() {
               {ragResultText && (
                 <div style={{ marginTop: "16px", marginBottom: "16px" }}>
                   <FormattedMarkdownCard markdownText={ragResultText} />
+                </div>
+              )}
+
+              {/* Standalone RAG results list */}
+              {vectorResults.length > 0 && (
+                <div className="glass-panel" style={{ padding: "16px", marginBottom: "16px" }}>
+                  <h4 style={{ fontSize: "0.85rem", color: "var(--primary-cyan)", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
+                    <BookOpen size={14} />
+                    <span>Nalezené podklady a míra shody ({vectorResults.length})</span>
+                  </h4>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    {vectorResults.map((source: any, i: number) => {
+                      const score = source.similarityPercent ?? 0;
+                      const badgeClass = score >= 80 ? styles.badgeHigh : score >= 50 ? styles.badgeMedium : styles.badgeLow;
+                      return (
+                        <div key={i} style={{ borderBottom: i < vectorResults.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none", paddingBottom: "12px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "4px" }}>
+                            <strong style={{ fontSize: "0.8rem", color: "var(--text-primary)" }}>{source.documentTitle}</strong>
+                            <span className={`${styles.similarityBadge} ${badgeClass}`}>
+                              Shoda: {score.toFixed(0)}%
+                            </span>
+                          </div>
+                          <p style={{ fontSize: "0.7rem", color: "var(--text-secondary)", marginBottom: "6px" }}>
+                            Zdroj: {source.sourceName} | Typ: {source.sourceType} | Odkaz: {source.urlOrPage}
+                          </p>
+                          <blockquote style={{ fontSize: "0.72rem", color: "var(--text-muted)", borderLeft: "2px solid var(--primary-cyan)", paddingLeft: "8px", margin: "4px 0 0 0", fontStyle: "italic" }}>
+                            "{source.excerpt}"
+                          </blockquote>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 

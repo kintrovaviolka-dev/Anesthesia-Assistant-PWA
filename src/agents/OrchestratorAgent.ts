@@ -258,8 +258,8 @@ export class OrchestratorAgent {
           generatedSynthesis = await callGeminiApi(userQuery, contextString);
         } catch (_) {
           // Fallback static synthesis if Gemini call fails
-          generatedSynthesis = `Na základě vyhledávání v **${whitelistedResults.length}** ověřených zdrojích:\n\n` +
-            `📌 **Klíčové klinické doporučení:**\n${whitelistedResults[0].excerpt}`;
+          generatedSynthesis = `⚠️ **Offline režim / Chyba spojení:**\nNebylo možné se připojit k Gemini API pro celkovou klinickou syntézu. Níže je zobrazeno nejrelevantnější doporučení nalezené v lokální databázi:\n\n` +
+            `📌 **Klíčové klinické doporučení:**\n*${whitelistedResults[0].excerpt}*`;
         }
 
         let sb = `🤖 **RAG Agent (ChromaDB Vector Engine & Gemini API):**\n\n`;

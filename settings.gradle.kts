@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Anesthesia Assistant"
 
-include(":app")
+include(":android-app")

@@ -81,6 +81,22 @@ export default function Dashboard() {
   const [vectorResults, setVectorResults] = useState<any[]>([]);
   const [dosingCategoryFilter, setDosingCategoryFilter] = useState("Všechny léky");
   const [dosingSearchQuery, setDosingSearchQuery] = useState("");
+  const [isOnline, setIsOnline] = useState<boolean>(true);
+
+  // Monitor connection status
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIsOnline(window.navigator.onLine);
+      const handleOnline = () => setIsOnline(true);
+      const handleOffline = () => setIsOnline(false);
+      window.addEventListener("online", handleOnline);
+      window.addEventListener("offline", handleOffline);
+      return () => {
+        window.removeEventListener("online", handleOnline);
+        window.removeEventListener("offline", handleOffline);
+      };
+    }
+  }, []);
 
   // Load local guidelines & logs
   useEffect(() => {
@@ -255,11 +271,12 @@ export default function Dashboard() {
   const runStandaloneRag = async () => {
     if (!ragQuery.trim()) return;
     setIsProcessing(true);
+    let whitelisted: any[] = [];
     try {
       const results = VectorDatabaseService.performVectorSearch(ragQuery, 5);
       setVectorResults(results);
 
-      const whitelisted = results.filter(
+      whitelisted = results.filter(
         (r) =>
           r.sourceType === "PDF nahrané uživatelem" ||
           DomainWhitelistConfig.isWhitelisted(r.domainUrl) ||
@@ -268,6 +285,18 @@ export default function Dashboard() {
 
       if (whitelisted.length === 0) {
         setRagResultText(`❌ **Nenalezen ověřený zdroj k tomuto dotazu.**\n\nZpřesněte vyhledávací dotaz.`);
+        return;
+      }
+
+      if (!isOnline) {
+        const localMarkdown = `⚠️ **Offline režim (Lokální syntéza):**\nNebylo možné se připojit k Gemini API. Níže jsou zobrazeny přímé klinické úryvky z lokální databáze:\n\n` +
+          whitelisted.map((r, i) => 
+            `📌 **Zdroj ${i + 1}: ${r.documentTitle}** (${r.sourceName})\n` +
+            `• **Typ:** \`${r.sourceType}\` | **Odkaz:** \`${r.urlOrPage}\` | **Vydáno:** \`${r.publishDate}\`\n` +
+            `• **Pasáž:** *"${r.excerpt}"*\n`
+          ).join("\n");
+        const [sanitized] = VerificationGuardrailAgent.verifyAndSanitizeRagOutput(localMarkdown, whitelisted);
+        setRagResultText(sanitized);
         return;
       }
 
@@ -289,7 +318,18 @@ export default function Dashboard() {
       const [sanitized] = VerificationGuardrailAgent.verifyAndSanitizeRagOutput(sb, whitelisted);
       setRagResultText(sanitized);
     } catch (_) {
-      setRagResultText("Chyba při komunikaci s Gemini API.");
+      if (whitelisted.length > 0) {
+        const localMarkdown = `⚠️ **Režim Offline / Chyba spojení:**\nNebylo možné se spojit s Gemini API. Níže jsou zobrazeny přímé klinické úryvky z lokální databáze:\n\n` +
+          whitelisted.map((r, i) => 
+            `📌 **Zdroj ${i + 1}: ${r.documentTitle}** (${r.sourceName})\n` +
+            `• **Typ:** \`${r.sourceType}\` | **Odkaz:** \`${r.urlOrPage}\` | **Vydáno:** \`${r.publishDate}\`\n` +
+            `• **Pasáž:** *"${r.excerpt}"*\n`
+          ).join("\n");
+        const [sanitized] = VerificationGuardrailAgent.verifyAndSanitizeRagOutput(localMarkdown, whitelisted);
+        setRagResultText(sanitized);
+      } else {
+        setRagResultText("Chyba při komunikaci s Gemini API.");
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -312,12 +352,25 @@ export default function Dashboard() {
           <Sparkles className={styles.glowIcon} size={20} />
           <h1>Anesthesia Assistant</h1>
         </div>
-        <div className={styles.activeProfileChip}>
-          <User size={14} />
-          <span>
-            {patient.ageYears} let | {patient.weightKg} kg ({patient.heightCm} cm) | BMI{" "}
-            {patient.bmi.toFixed(1)} kg/m²
-          </span>
+        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+          {isOnline ? (
+            <div className={styles.onlineChip}>
+              <span className={styles.pulseDot} />
+              <span>Online (Gemini API)</span>
+            </div>
+          ) : (
+            <div className={styles.offlineChip}>
+              <span className={styles.pulseDot} style={{ backgroundColor: "#ef4444" }} />
+              <span>Offline (Lokální RAG)</span>
+            </div>
+          )}
+          <div className={styles.activeProfileChip}>
+            <User size={14} />
+            <span>
+              {patient.ageYears} let | {patient.weightKg} kg ({patient.heightCm} cm) | BMI{" "}
+              {patient.bmi.toFixed(1)} kg/m²
+            </span>
+          </div>
         </div>
       </header>
 
